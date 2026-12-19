@@ -1,0 +1,163 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ativa Play - Assinaturas</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090912;color:white;font-family:Arial,sans-serif;min-height:100vh}
+.fire{position:fixed;bottom:-80px;left:-20%;width:140%;height:55%;z-index:-1;background:radial-gradient(ellipse at 30% 100%,#ff510055,transparent 55%),radial-gradient(ellipse at 75% 100%,#ed240044,transparent 55%);filter:blur(30px);animation:fire 4s infinite alternate}
+@keyframes fire{to{transform:translateY(-35px) scale(1.12)}}
+header{text-align:center;padding:35px 12px}
+h1{font-size:40px;margin:0}
+h1 span{color:#ffc46b}
+header p,.muted{color:#aeb3c9}
+main{max-width:1000px;margin:auto;padding:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:15px}
+.service,.plan{background:linear-gradient(135deg,#24263c,#11121e);border:1px solid #ffffff33;border-radius:20px;padding:22px;color:white;cursor:pointer;text-align:center}
+.service{min-height:145px;animation:float 4s ease-in-out infinite}
+.service:nth-child(even){animation-delay:-2s}
+@keyframes float{50%{transform:translateY(-9px)}}
+.service:active{transform:scale(.93)}
+.logo{font-size:38px;font-weight:bold;display:block;margin-bottom:18px}
+.panel{background:#171927;border:1px solid #ffffff22;border-radius:22px;padding:22px;margin:20px 0}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.plan{text-align:left}
+.plan.active{border:2px solid #ffc46b}
+.price{color:#ffc46b;font-size:25px;font-weight:bold;margin:12px 0}
+.line{display:flex;justify-content:space-between;gap:15px;padding:13px 0;border-bottom:1px solid #ffffff22}
+.line strong{text-align:right}
+.total{color:#ffc46b;font-size:21px}
+input{width:100%;padding:15px;border-radius:12px;border:1px solid #555;background:#090b14;color:white;font-size:16px;margin:14px 0}
+button{font-family:inherit}
+.cta{width:100%;padding:17px;border:0;border-radius:13px;background:linear-gradient(90deg,#ff8c2a,#ffc46b);font-weight:bold;font-size:16px;cursor:pointer}
+.back{background:none;border:0;color:#ffc46b;padding:12px 0;font-size:16px;cursor:pointer}
+.notice{color:#f3ca93;font-size:14px;line-height:1.5}
+footer{text-align:center;color:#aeb3c9;padding:30px;font-size:12px}
+#detail{display:none}
+</style>
+</head>
+<body>
+<div class="fire"></div>
+<header>
+<h1>ATIVA <span>PLAY</span> 🔥</h1>
+<p>Assinaturas com economia!</p>
+</header>
+<main>
+<section id="home">
+<h2>Escolha sua assinatura</h2>
+<div class="grid" id="services"></div>
+<div class="panel">
+<h3>💎 Economize com a Ativa Play</h3>
+<p class="muted">Compare o preço oficial de referência, veja nossa oferta e calcule seu desconto.</p>
+</div>
+</section>
+
+<section id="detail">
+<button class="back" onclick="back()">← Voltar</button>
+<div class="panel">
+<h2 id="name"></h2>
+<p class="muted">Escolha seu plano anual de 12 meses</p>
+<div class="plans" id="plans"></div>
+<div class="line"><span>Preço oficial (12 meses)</span><strong id="official"></strong></div>
+<div class="line"><span>Preço Ativa Play</span><strong id="store"></strong></div>
+<div class="line"><span>Você economiza</span><strong id="saving"></strong></div>
+<p>🎟️ Cupom de desconto</p>
+<input id="coupon" placeholder="Digite seu cupom" oninput="update()">
+<div class="line"><span>Desconto do cupom</span><strong id="discount"></strong></div>
+<div class="line total"><span>Total</span><strong id="total"></strong></div>
+<p class="notice" id="notice"></p>
+<button class="cta" onclick="order()">Solicitar assinatura</button>
+</div>
+</section>
+</main>
+<footer>
+Ativa Play é independente e não possui afiliação oficial com os serviços anunciados. Preços de referência e disponibilidade sujeitos à confirmação.
+</footer>
+<script>
+const money=n=>n==null?"A confirmar":n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const ratio=109.75/269;
+const data=[
+{name:"YouTube Premium",icon:"▶",color:"#ff4242",plans:[
+{title:"Individual",official:269,price:109.75},
+{title:"Família",official:646.80,price:Math.round(646.80*ratio*100)/100,estimated:true}
+]},
+{name:"Apple Music",icon:"♫",color:"#ff668b",plans:[
+{title:"Individual",official:286.80,price:97.51},
+{title:"Família",official:490.80,price:166.87}
+]},
+{name:"Spotify",icon:"◉",color:"#1ed760",plans:[
+{title:"Consultar planos",official:null,price:null}
+]},
+{name:"Netflix",icon:"N",color:"#e50914",plans:[
+{title:"Consultar planos",official:null,price:null}
+]},
+{name:"Disney+",icon:"✦",color:"#86aaff",plans:[
+{title:"Consultar planos",official:null,price:null}
+]},
+{name:"Prime Video",icon:"➤",color:"#51baff",plans:[
+{title:"Consultar planos",official:null,price:null}
+]}
+];
+let service=0,plan=0;
+const el=id=>document.getElementById(id);
+el("services").innerHTML=data.map((s,i)=>`
+<button class="service" onclick="openService(${i})">
+<span class="logo" style="color:${s.color}">${s.icon}</span>
+<strong>${s.name}</strong>
+</button>`).join("");
+function openService(i){
+service=i;plan=0;
+el("home").style.display="none";
+el("detail").style.display="block";
+el("name").textContent=data[i].name;
+el("coupon").value="";
+render();
+window.scrollTo(0,0);
+}
+function back(){
+el("detail").style.display="none";
+el("home").style.display="block";
+}
+function choose(i){plan=i;render()}
+function render(){
+el("plans").innerHTML=data[service].plans.map((p,i)=>`
+<button class="plan ${i===plan?'active':''}" onclick="choose(${i})">
+<strong>${p.title}</strong>
+<div class="price">${money(p.price)}</div>
+<small>12 meses ${p.estimated?"• valor estimado":""}</small>
+</button>`).join("");
+update();
+}
+function update(){
+const p=data[service].plans[plan];
+const code=el("coupon").value.trim().toUpperCase().replace(/\s+/g," ");
+const valid=code==="CLIENTE PREMIUM 71";
+const used=localStorage.getItem("ativa_coupon_used")==="1";
+const discount=valid&&!used&&p.price!=null?Math.round(p.price*30)/100:0;
+const total=p.price==null?null:Math.round((p.price-discount)*100)/100;
+el("official").textContent=money(p.official);
+el("store").textContent=money(p.price);
+el("saving").textContent=p.price==null||p.official==null?"A confirmar":money(Math.round((p.official-p.price)*100)/100);
+el("discount").textContent=money(discount);
+el("total").textContent=money(total);
+el("notice").textContent=p.estimated?
+"Preço Família estimado pela mesma porcentagem do Individual. Confirmar antes da compra.":
+p.price==null?"Preço e disponibilidade sob consulta.":
+valid&&used?"Cupom já usado neste navegador. A loja verificará a elegibilidade.":
+valid?"Cupom de 30% aplicado. Uso único por cliente, sujeito à confirmação da loja.":
+code?"Cupom não reconhecido.":
+"Use CLIENTE PREMIUM 71 para obter 30% nos planos anuais.";
+}
+function order(){
+const p=data[service].plans[plan];
+const msg=`Olá! Quero consultar ${data[service].name}, plano ${p.title}, por 12 meses. Preço: ${money(p.price)}. Cupom: ${el("coupon").value||"nenhum"}.`;
+if(navigator.clipboard&&navigator.clipboard.writeText){
+navigator.clipboard.writeText(msg).then(()=>alert("Resumo copiado! O contato da loja ainda precisa ser configurado.")).catch(()=>prompt("Copie sua solicitação:",msg));
+}else{prompt("Copie sua solicitação:",msg)}
+}
+</script>
+</body>
+</html>
